@@ -2,7 +2,9 @@
 
 All notable changes to the OneKey CLI are documented in this file.
 
-## Unreleased
+## 0.7.12 - 2026-10-15
+
+Version aligned with OneKey 0.7.12; browser extension 0.2.8 picks login fields on the page.
 
 ### Added
 
