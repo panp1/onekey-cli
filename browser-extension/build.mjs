@@ -11,6 +11,7 @@ const files = [
   "icon128.png",
   "worker.js",
   "fill.js",
+  "field-picker.js",
   "popup.html",
   "popup.css",
   "popup.js",

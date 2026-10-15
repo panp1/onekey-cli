@@ -145,3 +145,57 @@ textarea:focus-visible {
   padding: 6px 8px;
   font-size: 12px;
 }
+
+.field-setup {
+  margin-top: 24px;
+  border-top: 1px solid #eee;
+  padding-top: 8px;
+}
+.field-card {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #e4ddeb;
+  border-radius: 10px;
+}
+.field-card.customized {
+  border-color: #9163bb;
+  background: #faf6ff;
+}
+.field-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.field-heading label {
+  margin: 0;
+}
+.badge {
+  font-size: 12px;
+  white-space: nowrap;
+  color: #503073;
+  background: #eee4fb;
+  border-radius: 12px;
+  padding: 3px 8px;
+}
+.field-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.field-actions button {
+  width: auto;
+  flex: 1 1 auto;
+  font-size: 13px;
+}
+.secondary {
+  color: #503073;
+  background: white;
+  border: 1px solid #d9d1e4;
+}
+.small {
+  font-size: 12px;
+}
+#pickerStatus:empty {
+  display: none;
+}

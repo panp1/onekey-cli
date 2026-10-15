@@ -1,6 +1,62 @@
 // User-selected UI language; intentionally defaults to English on every OS.
 export const messages = {
   en: {
+    fieldsTitle: "Login fields",
+    fieldsHint:
+      "Automatic detection works for most pages. Pick a field when a page has multiple inputs or detection fails.",
+    refreshTabs: "Find open login pages",
+    pickerTab: "Login tab in this browser",
+    pickerChooseTab: "Find pages, then choose a tab",
+    pickerScope:
+      "Only this website and its additional login origins are listed. Open the correct login step first.",
+    fieldAutomatic: "Automatic",
+    fieldCustom: "Customized",
+    pickField: "Pick on page",
+    locateField: "Locate field",
+    resetField: "Use automatic detection",
+    pickerSaveHint:
+      "Picking only changes the selector draft. Review it and click Save and authorize. Embedded frames and shadow DOM are not supported.",
+    pickerWorking:
+      "Select a highlighted field on the login page. Press Esc to cancel.",
+    pickerUsernameTitle: "OneKey · Choose the username field",
+    pickerPasswordTitle: "OneKey · Choose the password field",
+    pickerHint:
+      "Click a highlighted input. No credentials are read or filled. Press Esc to cancel.",
+    pickerCount: "{count} eligible field(s)",
+    pickerCancel: "Cancel",
+    pickerLocating: "OneKey · Configured field",
+    pickerLocateHint:
+      "Highlighted for four seconds. Press Esc to close. No credentials are read or filled.",
+    pickerNoTabs:
+      "No matching tabs found. Open a login page for this website, then find pages again.",
+    pickerSelectTab: "Find open login pages and choose a tab first.",
+    pickerFoundTabs:
+      "Found {count} matching tab(s). Choose the correct page, then pick a field.",
+    pickerSavedDraft:
+      "Field selected. Review the selector and save the account to apply it.",
+    pickerStructural:
+      "Field selected using its page position. This may change after a website update; use Locate field to verify before saving.",
+    pickerNoFields:
+      "No editable fields of this type found in the main page. Open the correct login step. Embedded frames and shadow DOM are not supported.",
+    pickerNoMatch:
+      "The selector does not match an editable field of this type on this page.",
+    pickerAmbiguous:
+      "The selector matches multiple fields. Pick one specific field.",
+    pickerInvalidSelector:
+      "Invalid CSS selector. Edit it or pick a field on the page.",
+    pickerCanceled: "Selection canceled. The selector was not changed.",
+    pickerTimeout: "Selection timed out. Click Pick on page to try again.",
+    pickerLocated:
+      "The configured field was highlighted. No credentials were read or filled.",
+    pickerFailed:
+      "Could not inspect the page. Check browser site access and try again.",
+    pickerNeedSelector: "Pick a field or enter a selector before locating it.",
+    pickerReset:
+      "Automatic detection restored in the draft. Save the account to apply it.",
+    pickerDraftChanged:
+      "The account or selector draft changed. Pick the field again.",
+    pickerPermissionDenied:
+      "Website access was not granted. Field selection was not started.",
     pageTitle: "OneKey · Website authorization",
     appTitle: "OneKey Website Login",
     language: "Language",
@@ -118,6 +174,48 @@ export const messages = {
       "Operation failed. Check the website authorization and local bridge, then retry.",
   },
   zh: {
+    fieldsTitle: "登录输入框",
+    fieldsHint:
+      "大多数页面可自动识别。页面输入框较多或识别不准确时，可直接在网页上点选。",
+    refreshTabs: "查找已打开的登录页",
+    pickerTab: "当前浏览器的登录标签页",
+    pickerChooseTab: "先查找页面，再选择标签页",
+    pickerScope: "仅列出网站地址及额外登录域名的页面。请先打开正确的登录步骤。",
+    fieldAutomatic: "自动识别",
+    fieldCustom: "已自定义",
+    pickField: "页面点选",
+    locateField: "定位输入框",
+    resetField: "恢复自动识别",
+    pickerSaveHint:
+      "点选只修改选择器草稿，检查后点击「保存并授权」生效。暂不支持嵌入式框架和 Shadow DOM 内的输入框。",
+    pickerWorking: "请在登录页点击高亮输入框，按 Esc 取消。",
+    pickerUsernameTitle: "OneKey · 选择用户名输入框",
+    pickerPasswordTitle: "OneKey · 选择密码输入框",
+    pickerHint: "点击高亮输入框。不读取或填入凭据，按 Esc 取消。",
+    pickerCount: "找到 {count} 个可选输入框",
+    pickerCancel: "取消",
+    pickerLocating: "OneKey · 已配置的输入框",
+    pickerLocateHint: "高亮显示四秒，按 Esc 关闭。不读取或填入凭据。",
+    pickerNoTabs: "未找到匹配标签页。请打开该网站的登录页，再重新查找。",
+    pickerSelectTab: "请先查找已打开的登录页，并选择一个标签页。",
+    pickerFoundTabs:
+      "找到 {count} 个匹配标签页。选择正确页面后，即可点选输入框。",
+    pickerSavedDraft: "已选中输入框。请检查选择器，保存账号后生效。",
+    pickerStructural:
+      "已按页面位置生成选择器，网站改版后可能变化。保存前可用「定位输入框」验证。",
+    pickerNoFields:
+      "主页面中没有此类型的可编辑输入框，请打开正确的登录步骤。暂不支持嵌入式框架和 Shadow DOM。",
+    pickerNoMatch: "当前页面中，此选择器未匹配到对应类型的可编辑输入框。",
+    pickerAmbiguous: "选择器匹配到多个输入框，请重新点选一个具体输入框。",
+    pickerInvalidSelector: "CSS 选择器无效，请修改或在页面上点选。",
+    pickerCanceled: "已取消点选，选择器未更改。",
+    pickerTimeout: "点选已超时，请点击「页面点选」重试。",
+    pickerLocated: "已高亮配置的输入框，未读取或填入凭据。",
+    pickerFailed: "无法检查页面，请确认浏览器网站访问权限后重试。",
+    pickerNeedSelector: "请先点选输入框或填写选择器，再进行定位。",
+    pickerReset: "草稿已恢复自动识别，保存账号后生效。",
+    pickerDraftChanged: "账号或选择器草稿已变化，请重新点选输入框。",
+    pickerPermissionDenied: "未授予网站访问权限，点选未启动。",
     pageTitle: "OneKey · 网站授权",
     appTitle: "OneKey 网站登录",
     language: "语言",

@@ -24,7 +24,7 @@ Use the built CLI (`target/release/onekey`) until it has replaced your installed
 CLI. Prefer a saved PAT scoped to the website project and necessary secrets;
 configure it with `onekey config` outside the AI conversation.
 
-`onekey-browser_0.2.4.zip` includes the extension and `install.sh` / `install.ps1`.
+`onekey-browser_0.2.8.zip` includes the extension and `install.sh` / `install.ps1`.
 Install helpers accept binary path, browser and extension ID. For Windows:
 
 ```powershell
@@ -74,6 +74,34 @@ GET forms and GET submit overrides remain refused. JS network destinations canno
 be inferred from DOM and are entrusted to the explicitly authorized website.
 This covers ordinary input-based reactive pages; shadow DOM, closed components,
 passkeys, CAPTCHA and MFA are not automated.
+
+## Pick and locate login fields
+
+Extension 0.2.8 adds a **Login fields** section outside the advanced settings.
+Each field shows **Automatic** or **Customized**, and existing custom selectors
+remain editable.
+
+1. Open the website at the login step you want to configure.
+2. Enter the website origin (and any additional login origins), then click
+   **Find open login pages**. Grant browser site access if prompted and choose
+   the intended tab in this browser.
+3. Click **Pick on page** for the username or password. Eligible inputs are
+   numbered and highlighted; click the desired field or press **Esc** to cancel.
+4. Use **Locate field** to verify a custom selector, or **Use automatic detection**
+   to clear it. Review the draft and click **Save and authorize** to apply changes.
+
+Picking and locating read field structure only; they never read input values,
+fetch secrets, fill credentials or submit a form. Picking uses unique IDs or
+attributes where possible and warns when it must use a positional selector.
+Selection expires after 90 seconds. Configure username and password on their
+respective pages for multi-step login. Only editable inputs in the top-level
+page are supported; iframe and shadow-DOM fields remain unsupported.
+
+在「登录输入框」中点击「查找已打开的登录页」，选择当前浏览器的目标标签页，
+再分别点击用户名或密码的「页面点选」。页面会高亮并编号可选输入框，点击目标
+即可生成选择器；按 Esc 可取消。配置卡片显示「自动识别／已自定义」，可用
+「定位输入框」检查，或点击「恢复自动识别」清除自定义。最后点击「保存并授权」
+才会生效。点选不读取输入值、不获取密钥、不填充或提交，分步登录请分别打开对应步骤。
 
 ## Browser site access
 
@@ -207,7 +235,7 @@ values, DOM dumps or screenshots that reveal usernames/passwords after filling.
 
 `package.mjs` builds reproducible ZIPs with SHA-256 checksums:
 
-- `onekey-browser_0.2.4.zip`: local install/upgrade bundle.
+- `onekey-browser_0.2.8.zip`: local install/upgrade bundle.
 - `onekey-browser-store_0.2.4.zip`: runtime-only package for Chrome Web Store and Edge Add-ons.
 
 Both repositories' release workflows test/build these packages and add them to
@@ -231,3 +259,13 @@ native messaging registration. On Windows delete the matching HKCU registry key;
 on macOS use `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/`
 or `Microsoft Edge/NativeMessagingHosts/`; on Linux use
 `~/.config/google-chrome/NativeMessagingHosts/` or `microsoft-edge/NativeMessagingHosts/`.
+
+## Field-picker browser regression tests
+
+Install Python Playwright in your test environment. Serve this directory locally
+(for example `python3 -m http.server 18076 --bind 127.0.0.1 --directory browser-extension`)
+and run `python3 browser-extension/tests/field-picker.py --browser chrome` or
+`--browser edge` in another terminal. `--browser chromium` uses Playwright's
+Chromium installation. These tests use fixture pages and a mocked metadata bridge,
+never saved accounts. They cover selectors, cancellation, field-value isolation,
+origin/permission checks, English/Chinese switching and unsaved drafts.

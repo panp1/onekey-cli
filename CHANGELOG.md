@@ -2,6 +2,12 @@
 
 All notable changes to the OneKey CLI are documented in this file.
 
+## Unreleased
+
+### Added
+
+- Browser extension 0.2.8: pick username/password inputs directly on a login page, locate configured fields, see automatic/customized status and restore automatic detection. English and Chinese are supported; changes remain a draft until saved. Picking reads no input values and uses existing browser site permissions.
+
 ## 0.7.11 - 2026-10-10
 
 Version aligned with OneKey 0.7.11.

@@ -34,3 +34,9 @@ No automated submission is performed. The extension does not bypass MFA or
 CAPTCHA. AI requests contain only a connection name/request ID and expire after
 75 seconds. Results contain status only and are retained at most until the next
 queue cleanup after expiry.
+
+Visual field selection inspects the type, identifier, name and layout of inputs
+on a user-selected login tab. It returns only a CSS selector to the configuration
+page and never reads input values or requests credentials. The selector stays in
+the draft until the user saves the account. Field selection does not authorize
+credential filling or add login/submit origins automatically.

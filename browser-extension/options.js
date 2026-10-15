@@ -1,5 +1,6 @@
 import { initI18n, t, setText, showError, UIError } from "./i18n.js";
 import { safeOrigin, originsOf, approvalOf, approvalKey } from "./policy.js";
+import { pickLoginField } from "./field-picker.js";
 import {
   hasAllHttpsAccess,
   setAllHttpsAccess,
@@ -11,6 +12,8 @@ let bindings = [],
   projects = [];
 let editing = null;
 let editingAiApproved = false;
+let pickerBusy = false;
+let editorRevision = 0;
 await initI18n();
 const allHttps = $("allHttps");
 const accessStatus = $("accessStatus");
@@ -119,6 +122,11 @@ async function load() {
   }
 }
 async function edit(binding) {
+  editorRevision += 1;
+  clearPickerTabs();
+  pickerStatus.textContent = "";
+  delete pickerStatus.dataset.i18n;
+  delete pickerStatus.dataset.i18nParams;
   editing = binding || null;
   editingAiApproved = false;
   $("editor").reset();
@@ -147,6 +155,7 @@ async function edit(binding) {
     $("project").append(new Option(binding.project, binding.project));
     $("project").value = binding.project;
   }
+  refreshFieldModes();
   await keys(binding?.usernameKey, binding?.passwordKey);
 }
 function origin(value) {
@@ -169,6 +178,198 @@ const lines = (id) => [
       .map(origin),
   ),
 ];
+const pickerStatus = $("pickerStatus");
+function clearPickerTabs() {
+  const placeholder = new Option("", "");
+  setText(placeholder, "pickerChooseTab");
+  $("pickerTab").replaceChildren(placeholder);
+}
+function refreshFieldModes() {
+  for (const kind of ["username", "password"]) {
+    const customized = !!$(`${kind}Selector`).value.trim();
+    setText($(`${kind}Mode`), customized ? "fieldCustom" : "fieldAutomatic");
+    $(`${kind}Selector`)
+      .closest(".field-card")
+      .classList.toggle("customized", customized);
+    const name = kind[0].toUpperCase() + kind.slice(1);
+    $(`locate${name}`).disabled = pickerBusy || !customized;
+    $(`reset${name}`).disabled = pickerBusy || !customized;
+    $(`pick${name}`).disabled = pickerBusy;
+  }
+  $("refreshTabs").disabled = pickerBusy;
+}
+const pickerOrigins = () => [
+  ...new Set([origin($("website").value.trim()), ...lines("loginOrigins")]),
+];
+function pickerSnapshot(kind) {
+  return JSON.stringify([
+    editorRevision,
+    ...[
+      "name",
+      "website",
+      "project",
+      "usernameKey",
+      "passwordKey",
+      "loginOrigins",
+      `${kind}Selector`,
+    ].map((key) => $(key).value),
+  ]);
+}
+for (const id of ["website", "loginOrigins"])
+  $(id).addEventListener("input", clearPickerTabs);
+$("refreshTabs").addEventListener("click", async () => {
+  if (pickerBusy) return;
+  try {
+    const allowed = pickerOrigins();
+    pickerBusy = true;
+    refreshFieldModes();
+    // Keep the permission request directly within this explicit user gesture.
+    if (
+      !(await chrome.permissions.request({
+        origins: allowed.map((o) => `${o}/*`),
+      }))
+    )
+      throw new UIError("pickerPermissionDenied");
+    const tabs = await chrome.tabs.query({ url: allowed.map((o) => `${o}/*`) });
+    if (JSON.stringify(allowed) !== JSON.stringify(pickerOrigins()))
+      throw new UIError("pickerDraftChanged");
+    const matches = tabs.filter((tab) => {
+      try {
+        return (
+          Number.isInteger(tab.id) && allowed.includes(safeOrigin(tab.url))
+        );
+      } catch {
+        return false;
+      }
+    });
+    clearPickerTabs();
+    for (const tab of matches) {
+      const url = new URL(tab.url);
+      $("pickerTab").append(
+        new Option(
+          `${tab.title || url.hostname} · ${url.origin} · #${tab.id}`,
+          String(tab.id),
+        ),
+      );
+    }
+    if (matches.length === 1) $("pickerTab").value = String(matches[0].id);
+    setText(pickerStatus, matches.length ? "pickerFoundTabs" : "pickerNoTabs", {
+      count: matches.length,
+    });
+  } catch (error) {
+    showError(pickerStatus, error);
+  } finally {
+    pickerBusy = false;
+    refreshFieldModes();
+  }
+});
+async function inspectField(kind, locate) {
+  if (pickerBusy) return;
+  const snapshot = pickerSnapshot(kind);
+  try {
+    const allowed = pickerOrigins();
+    if (!$("pickerTab").value) throw new UIError("pickerSelectTab");
+    const selector = $(`${kind}Selector`).value.trim();
+    if (locate && !selector) throw new UIError("pickerNeedSelector");
+    pickerBusy = true;
+    refreshFieldModes();
+    const optionsTab = await chrome.tabs.getCurrent();
+    const tab = await chrome.tabs.get(Number($("pickerTab").value));
+    const expectedOrigin = safeOrigin(tab.url);
+    if (!allowed.includes(expectedOrigin)) throw new UIError("pageChanged");
+    if (
+      !(await chrome.permissions.contains({ origins: [`${expectedOrigin}/*`] }))
+    )
+      throw new UIError("pickerPermissionDenied");
+    await chrome.tabs.update(tab.id, { active: true });
+    await chrome.windows.update(tab.windowId, { focused: true });
+    setText(pickerStatus, "pickerWorking");
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id, frameIds: [0] },
+      func: pickLoginField,
+      args: [
+        expectedOrigin,
+        kind,
+        locate ? selector : null,
+        {
+          title: t(
+            kind === "username" ? "pickerUsernameTitle" : "pickerPasswordTitle",
+          ),
+          hint: t(locate ? "pickerLocateHint" : "pickerHint"),
+          count: t("pickerCount", { count: "{count}" }),
+          cancel: t("pickerCancel"),
+          locating: t("pickerLocating"),
+        },
+      ],
+    });
+    const result =
+      results.length === 1 && results[0].frameId === 0
+        ? results[0].result
+        : null;
+    if (snapshot !== pickerSnapshot(kind))
+      throw new UIError("pickerDraftChanged");
+    if (!result) throw new UIError("pickerFailed");
+    if (result.status === "picked") {
+      const current = await chrome.tabs.get(tab.id);
+      if (safeOrigin(current.url) !== expectedOrigin)
+        throw new UIError("pageChanged");
+      if (
+        typeof result.selector !== "string" ||
+        !result.selector ||
+        new TextEncoder().encode(result.selector).length > 1024
+      )
+        throw new UIError("pickerFailed");
+      if (snapshot !== pickerSnapshot(kind))
+        throw new UIError("pickerDraftChanged");
+      $(`${kind}Selector`).value = result.selector;
+      refreshFieldModes();
+      setText(
+        pickerStatus,
+        result.structural ? "pickerStructural" : "pickerSavedDraft",
+      );
+    } else {
+      const known = [
+        "pickerCanceled",
+        "pickerTimeout",
+        "pickerLocated",
+        "pickerNoFields",
+        "pickerNoMatch",
+        "pickerAmbiguous",
+        "pickerInvalidSelector",
+        "pageChanged",
+      ];
+      setText(
+        pickerStatus,
+        known.includes(result.status) ? result.status : "pickerFailed",
+      );
+    }
+    // Return only if the inspected tab is still active; do not interrupt a user
+    // who moved to another tab while selection was pending.
+    if (optionsTab?.id && (await chrome.tabs.get(tab.id)).active) {
+      await chrome.tabs.update(optionsTab.id, { active: true });
+      await chrome.windows.update(optionsTab.windowId, { focused: true });
+    }
+  } catch (error) {
+    showError(
+      pickerStatus,
+      error instanceof UIError ? error : new UIError("pickerFailed"),
+    );
+  } finally {
+    pickerBusy = false;
+    refreshFieldModes();
+  }
+}
+for (const kind of ["username", "password"]) {
+  const name = kind[0].toUpperCase() + kind.slice(1);
+  $(`${kind}Selector`).addEventListener("input", refreshFieldModes);
+  $(`pick${name}`).addEventListener("click", () => inspectField(kind, false));
+  $(`locate${name}`).addEventListener("click", () => inspectField(kind, true));
+  $(`reset${name}`).addEventListener("click", () => {
+    $(`${kind}Selector`).value = "";
+    refreshFieldModes();
+    setText(pickerStatus, "pickerReset");
+  });
+}
 $("editor").addEventListener("submit", async (event) => {
   event.preventDefault();
   try {
@@ -272,6 +473,7 @@ $("bindings").addEventListener("change", () =>
 $("project").addEventListener("change", () =>
   keys().catch((error) => showError(status, error)),
 );
+refreshFieldModes();
 try {
   await load();
   projects = (await send({ action: "catalog" })).projects;

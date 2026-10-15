@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>OneKey field picker fixture</title>
+    <style>
+      body {
+        font: 16px system-ui;
+        padding: 40px;
+        background: #f8f7fa;
+      }
+      form {
+        max-width: 430px;
+        background: white;
+        border: 1px solid #ddd;
+        padding: 28px;
+        border-radius: 12px;
+      }
+      label {
+        display: block;
+        margin: 16px 0 6px;
+      }
+      input {
+        display: block;
+        padding: 12px;
+        width: 90%;
+        font: inherit;
+      }
+      button {
+        margin: 16px 0;
+        padding: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Fixture login</h1>
+    <form method="post">
+      <label for="email:address">Work email</label
+      ><input
+        id="email:address"
+        name="identity"
+        type="email"
+        value="private-fixture-value" /><label for="other">Other account</label
+      ><input id="other" name="identity" /><label for="password">Password</label
+      ><input
+        id="password"
+        type="password"
+        value="private-fixture-password" /><input
+        type="hidden"
+        name="hidden" /><input id="readonly" readonly value="Readonly" /><button
+        type="submit">
+        Sign in
+      </button>
+    </form>
+  </body>
+</html>

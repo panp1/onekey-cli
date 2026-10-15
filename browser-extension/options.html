@@ -80,6 +80,105 @@
             ><select id="passwordKey" required></select
           ></label>
         </div>
+        <section class="field-setup" aria-labelledby="fieldsTitle">
+          <h2 id="fieldsTitle" data-i18n="fieldsTitle">Login fields</h2>
+          <p data-i18n="fieldsHint">
+            Automatic detection works for most pages. Pick a field when a page
+            has multiple inputs or detection fails.
+          </p>
+          <button
+            id="refreshTabs"
+            type="button"
+            class="secondary"
+            data-i18n="refreshTabs">
+            Find open login pages
+          </button>
+          <label for="pickerTab" data-i18n="pickerTab"
+            >Login tab in this browser</label
+          >
+          <select id="pickerTab">
+            <option value="" data-i18n="pickerChooseTab">
+              Find pages, then choose a tab
+            </option>
+          </select>
+          <p class="small" data-i18n="pickerScope">
+            Only this website and its additional login origins are listed. Open
+            the correct login step first.
+          </p>
+          <div class="field-card">
+            <div class="field-heading">
+              <label for="usernameSelector" data-i18n="usernameSelector"
+                >Username selector (optional)</label
+              ><span id="usernameMode" class="badge" data-i18n="fieldAutomatic"
+                >Automatic</span
+              >
+            </div>
+            <input
+              id="usernameSelector"
+              placeholder='input[name="username"]'
+              maxlength="1024"
+              spellcheck="false"
+              autocomplete="off" />
+            <div class="field-actions">
+              <button id="pickUsername" type="button" data-i18n="pickField">
+                Pick on page
+              </button>
+              <button
+                id="locateUsername"
+                type="button"
+                class="secondary"
+                data-i18n="locateField">
+                Locate field
+              </button>
+              <button
+                id="resetUsername"
+                type="button"
+                class="secondary"
+                data-i18n="resetField">
+                Use automatic detection
+              </button>
+            </div>
+          </div>
+          <div class="field-card">
+            <div class="field-heading">
+              <label for="passwordSelector" data-i18n="passwordSelector"
+                >Password selector (optional)</label
+              ><span id="passwordMode" class="badge" data-i18n="fieldAutomatic"
+                >Automatic</span
+              >
+            </div>
+            <input
+              id="passwordSelector"
+              placeholder='input[name="password"]'
+              maxlength="1024"
+              spellcheck="false"
+              autocomplete="off" />
+            <div class="field-actions">
+              <button id="pickPassword" type="button" data-i18n="pickField">
+                Pick on page
+              </button>
+              <button
+                id="locatePassword"
+                type="button"
+                class="secondary"
+                data-i18n="locateField">
+                Locate field
+              </button>
+              <button
+                id="resetPassword"
+                type="button"
+                class="secondary"
+                data-i18n="resetField">
+                Use automatic detection
+              </button>
+            </div>
+          </div>
+          <p id="pickerStatus" role="status" aria-live="polite"></p>
+          <p class="small" data-i18n="pickerSaveHint">
+            Picking only changes the selector draft. Review it and click Save
+            and authorize. Embedded frames and shadow DOM are not supported.
+          </p>
+        </section>
         <details>
           <summary data-i18n="advanced">
             More login pages and cross-origin settings
@@ -103,21 +202,6 @@
               id="submitOrigins"
               placeholder="https://auth.example.com"></textarea>
           </label>
-          <div class="pair">
-            <label
-              ><span data-i18n="usernameSelector"
-                >Username selector (optional)</span
-              ><input
-                id="usernameSelector"
-                placeholder='input[name="email"]' /></label
-            ><label
-              ><span data-i18n="passwordSelector"
-                >Password selector (optional)</span
-              ><input
-                id="passwordSelector"
-                placeholder='input[type="password"]'
-            /></label>
-          </div>
           <label class="check"
             ><input id="allowJs" type="checkbox" /><span data-i18n="allowJs"
               >Allow JS login pages (no form or no declared submit method)</span
