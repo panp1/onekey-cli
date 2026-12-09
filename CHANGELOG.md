@@ -2,6 +2,18 @@
 
 All notable changes to the OneKey CLI are documented in this file.
 
+## 0.7.18 - 2026-12-09
+
+Project IP allowlist commands, aligned with OneKey Server 0.7.18.
+
+### Added
+
+- `onekey project ip-allowlist list|add|remove|clear` manages project client IP allowlists for project owners and root. Supports IPv4, IPv6, CIDR networks, notes, JSON output and explicit `--yes` confirmation when a change would lock out the caller.
+
+### Note
+
+- IP allowlist commands require OneKey Server 0.7.17 or later; 0.7.18 also fixes SQLite backup restoration of these policies. Existing commands remain compatible with earlier servers.
+
 ## 0.7.12 - 2026-10-15
 
 Version aligned with OneKey 0.7.12; browser extension 0.2.8 picks login fields on the page.

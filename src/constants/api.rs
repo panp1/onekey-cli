@@ -57,6 +57,7 @@ pub mod projects {
   pub const ITEM: &str = api_path!("/projects/{project_ref}");
   pub const ENVIRONMENTS: &str = api_path!("/projects/{project_ref}/environments");
   pub const MEMBERS: &str = api_path!("/projects/{project_ref}/members");
+  pub const IP_ALLOWLIST: &str = api_path!("/projects/{project_ref}/ip-allowlist");
   pub const RUNTIME: &str = api_path!("/projects/{project_ref}/secrets/runtime");
   pub const MEMBER: &str = api_path!("/projects/{project_ref}/members/{admin_id}");
 
@@ -70,6 +71,10 @@ pub mod projects {
 
   pub fn members(project_ref: &str) -> String {
     super::render(MEMBERS, &[("project_ref", project_ref)])
+  }
+
+  pub fn ip_allowlist(project_ref: &str) -> String {
+    super::render(IP_ALLOWLIST, &[("project_ref", project_ref)])
   }
 
   pub fn environments(project_ref: &str) -> String {
@@ -101,11 +106,20 @@ pub mod environments {
 pub mod secrets {
   pub const COLLECTION: &str = api_path!("/environments/{environment_id}/secrets");
   pub const IMPORT: &str = api_path!("/environments/{environment_id}/secrets/import");
+  /// Stateless: parse an uploaded YAML/JSON/TOML file into entries for the console import review.
+  pub const PARSE: &str = api_path!("/secrets/parse");
   pub const LAYOUT: &str = api_path!("/environments/{environment_id}/secrets/layout");
   pub const EXPORT: &str = api_path!("/environments/{environment_id}/secrets/export");
   pub const RUNTIME: &str = api_path!("/environments/{environment_id}/secrets/runtime");
   pub const ITEM: &str = api_path!("/environments/{environment_id}/secrets/{key}");
   pub const REVEAL: &str = api_path!("/environments/{environment_id}/secrets/{key}/reveal");
+  pub const VERSIONS: &str = api_path!("/environments/{environment_id}/secrets/{key}/versions");
+  pub const VERSION_REVEAL: &str =
+    api_path!("/environments/{environment_id}/secrets/{key}/versions/{version}/reveal");
+  pub const VERSION_RESTORE: &str =
+    api_path!("/environments/{environment_id}/secrets/{key}/versions/{version}/restore");
+  /// Deleted keys of a group that still have history (a separate path, so a key named "deleted" stays reachable).
+  pub const DELETED: &str = api_path!("/environments/{environment_id}/deleted-secrets");
 
   pub fn collection(environment_id: &str) -> String {
     super::render(COLLECTION, &[("environment_id", environment_id)])
@@ -166,6 +180,9 @@ pub mod instance {
 }
 
 pub mod settings {
+  pub const RUNTIME_CACHE: &str = api_path!("/settings/runtime-cache");
+  pub const IP_ALLOWLIST: &str = api_path!("/settings/ip-allowlist");
+  pub const IP_ALLOWLIST_PROJECTS: &str = api_path!("/settings/ip-allowlist/projects");
   pub const MAIL: &str = api_path!("/settings/mail");
   pub const MAIL_TEST: &str = api_path!("/settings/mail/test");
   pub const MY_NOTIFICATIONS: &str = api_path!("/account/notifications");

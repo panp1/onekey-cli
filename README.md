@@ -281,3 +281,21 @@ codex mcp get onekey --json
 本仓库只有客户端，没有 `onekey server` 和 `onekey admin`。完整的 OneKey 发布包运行服务端，也包含这些客户端命令。两者共用 `~/.onekey` 下的配置。
 
 Apache License 2.0。
+
+## Project IP allowlists
+
+With OneKey Server 0.7.17 or later, project owners and root can manage the
+addresses allowed to access a project:
+
+```sh
+onekey project ip-allowlist list my-project
+onekey project ip-allowlist add my-project 203.0.113.7 2001:db8::/32 --note office
+onekey project ip-allowlist remove my-project 203.0.113.7
+onekey project ip-allowlist clear my-project
+```
+
+An empty list accepts any IP. A change excluding your current IP requires
+confirmation (`--yes` in automation). The server enforces these lists for every
+account and token, including root. Root can repair project lists through the
+console; the global list is managed in **Settings → IP allowlist**. Use `--json`
+for machine-readable output.
