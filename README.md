@@ -299,3 +299,9 @@ confirmation (`--yes` in automation). The server enforces these lists for every
 account and token, including root. Root can repair project lists through the
 console; the global list is managed in **Settings → IP allowlist**. Use `--json`
 for machine-readable output.
+
+With OneKey Server 0.7.20 or later, a personal token (`dpa_`) can run these
+commands too, once its owner turns on **Manage IP allowlists** for the
+token in the console. It works only on projects within the token's scope that
+its owner owns, cannot clear a list, and every change emails the project
+owners.

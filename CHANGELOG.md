@@ -2,6 +2,18 @@
 
 All notable changes to the OneKey CLI are documented in this file.
 
+## 0.7.20 - 2026-12-10
+
+Personal tokens can manage project IP allowlists, aligned with OneKey Server 0.7.20.
+
+### Improvement
+
+- `onekey project ip-allowlist` now works with a personal token (`dpa_`) when its owner has turned on the token's **Manage IP allowlists** permission in the console. The token can change lists only for projects within its scope that its owner owns, cannot clear a list (`clear` is refused; a person must do it) and never touches the global list. Project owners get an email after each change made through a token.
+
+### Note
+
+- Using a personal token for these commands requires OneKey Server 0.7.20 or later. Signed-in sessions work as before.
+
 ## 0.7.18 - 2026-12-09
 
 Project IP allowlist commands, aligned with OneKey Server 0.7.18.

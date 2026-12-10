@@ -13,11 +13,15 @@ pub(crate) async fn execute(
   server: &local_config::ResolvedServer,
   json_output: bool,
 ) -> Result<i32> {
+  // A personal token with IP allowlist management may edit project allowlists; the server
+  // enforces the grant. Every other project command needs a human session.
+  if let ProjectCommand::IpAllowlist(command) = command {
+    let api = client::token_or_human_client(server).await?;
+    return ip_allowlist(&api, command, json_output).await;
+  }
   let api = client::human_client(server).await?;
   match command {
-    ProjectCommand::IpAllowlist(command) => {
-      return ip_allowlist(&api, command, json_output).await;
-    }
+    ProjectCommand::IpAllowlist(_) => unreachable!("handled above"),
     ProjectCommand::Create { name } => {
       let data = api
         .request(
