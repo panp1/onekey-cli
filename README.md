@@ -36,7 +36,7 @@ onekey status                                  # connection and identity
 
 ### Sign-in
 
-`onekey login` signs in with email and password; `onekey login --token` saves a personal or runner token. **SSO sign-in is not supported yet.** A token covers `ls`, `run`, `curl` and `mcp`; `init`, `project`, `group`, `secret`, `import` and `export` need a password sign-in. On a server that only allows SSO, manage projects and secrets in the console and use a token in the CLI.
+`onekey login` signs in with email and password, or on a server behind SSO opens the browser to approve the sign-in (`--no-browser`, automatic over SSH, prints the page and asks for the code it shows); this needs OneKey Server 0.7.23 or later. `onekey login --token` saves a personal or runner token. A token covers `ls`, `run`, `curl` and `mcp`; `init`, `project`, `group`, `secret`, `import` and `export` need a signed-in session.
 
 Wrap `-c` scripts in single quotes so `$NAME` expands in the child, not in your shell: `onekey run -c 'psql "$DATABASE_URL" -c "select 1"'`. To check a secret exists, print its length, never its value: `onekey run -c 'echo ${#NAME}'`.
 
@@ -204,7 +204,7 @@ onekey status                                  # 检查连接和身份
 
 ### 登录方式
 
-`onekey login` 用邮箱和密码登录，`onekey login --token` 保存个人令牌或运行令牌。**暂不支持 SSO 登录。** 令牌可以用 `ls`、`run`、`curl` 和 `mcp`；`init`、`project`、`group`、`secret`、`import`、`export` 需要用密码登录。服务端只开放 SSO 时，请在控制台管理项目和密钥，CLI 里使用令牌。
+`onekey login` 用邮箱和密码登录；服务器使用 SSO 时会打开浏览器让你批准（`--no-browser`，SSH 下自动，会打印页面地址并让你粘贴页面上的代码），需要 OneKey Server 0.7.23 或更新版本。`onekey login --token` 保存个人令牌或运行令牌。令牌可以用 `ls`、`run`、`curl` 和 `mcp`；`init`、`project`、`group`、`secret`、`import`、`export` 需要登录会话。
 
 `-c` 的脚本要用单引号包住；检查密钥是否存在时只看长度，不要打印值：`onekey run -c 'echo ${#NAME}'`。
 

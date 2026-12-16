@@ -18,6 +18,7 @@ pub mod prompt;
 pub mod secret_format;
 #[doc(hidden)]
 pub mod session;
+mod sso;
 pub use commands::update;
 
 pub use args::Cli;

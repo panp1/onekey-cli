@@ -522,17 +522,32 @@ pub fn remove_credential(server: &ResolvedServer) -> Result<bool> {
 pub async fn login(
   server: &ResolvedServer,
   save: bool,
+  no_browser: bool,
 ) -> Result<ApiClient> {
   if !io::stdin().is_terminal() {
     bail!("interactive login requires a terminal. Set ONEKEY_TOKEN for automation");
   }
-  let (email, password) = prompt_login(server).await?;
   let client = ApiClient::new(server, None)?;
-  let request = client.request(
-    Method::POST,
-    api::auth::LOGIN,
-    Some(json!({"email":email,"password":password,"sessionKind":"cli"})),
-  );
+  let request = match super::sso::login_url(&client).await? {
+    Some(url) => {
+      eprintln!("OneKey login\nServer: {}\n", server.url);
+      let body = super::sso::approve(
+        &url,
+        super::sso::Purpose::Login,
+        super::sso::no_browser(no_browser),
+      )
+      .await?;
+      client.request(Method::POST, api::auth::CLI_SSO_TOKEN, Some(body))
+    }
+    None => {
+      let (email, password) = prompt_login(server).await?;
+      client.request(
+        Method::POST,
+        api::auth::LOGIN,
+        Some(json!({"email":email,"password":password,"sessionKind":"cli"})),
+      )
+    }
+  };
   let data = tokio::select! {
     result = request => result?,
     signal = tokio::signal::ctrl_c() => {
@@ -599,7 +614,7 @@ async fn acquire_human_client(server: &ResolvedServer) -> Result<HumanClient> {
       bail!("the configured OneKey credential is invalid or expired");
     }
   }
-  login(server, true)
+  login(server, true, false)
     .await
     .map(HumanClient::NewlyAuthenticated)
 }
@@ -631,6 +646,19 @@ pub async fn recently_authenticated_client(server: &ResolvedServer) -> Result<Ap
   match acquire_human_client(server).await? {
     HumanClient::NewlyAuthenticated(client) => Ok(client),
     HumanClient::Existing(client) => {
+      if let Some(url) = super::sso::login_url(&client).await? {
+        eprintln!("Confirmation required.");
+        let body = super::sso::approve(
+          &url,
+          super::sso::Purpose::Reauth,
+          super::sso::no_browser(false),
+        )
+        .await?;
+        client
+          .request(Method::POST, api::auth::CLI_SSO_REAUTHENTICATE, Some(body))
+          .await?;
+        return Ok(client);
+      }
       let password = prompt_password_confirmation().await?;
       let request = client.request(
         Method::POST,

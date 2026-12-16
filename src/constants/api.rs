@@ -49,6 +49,9 @@ pub mod auth {
   pub const SESSION: &str = api_path!("/auth/session");
   pub const REAUTHENTICATE: &str = api_path!("/auth/reauthenticate");
   pub const CHANGE_PASSWORD: &str = api_path!("/auth/change-password");
+  pub const CLI_SSO_APPROVE: &str = api_path!("/auth/cli-sso/approve");
+  pub const CLI_SSO_TOKEN: &str = api_path!("/auth/cli-sso/token");
+  pub const CLI_SSO_REAUTHENTICATE: &str = api_path!("/auth/cli-sso/reauthenticate");
 }
 
 pub mod projects {

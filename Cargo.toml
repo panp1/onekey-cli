@@ -1,6 +1,6 @@
 [package]
 name = "onekey-cli"
-version = "0.7.20"
+version = "0.7.23"
 edition = "2024"
 license = "Apache-2.0"
 description = "Lightweight command-line client for a OneKey secrets server"
@@ -15,7 +15,7 @@ name = "onekey"
 path = "src/main.rs"
 
 [dependencies]
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "process", "io-util"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "net", "process", "io-util"] }
 clap = { version = "4", features = ["derive"] }
 anstream = "1"
 anstyle = "1"

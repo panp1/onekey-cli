@@ -2,6 +2,19 @@
 
 All notable changes to the OneKey CLI are documented in this file.
 
+## 0.7.23 - 2026-12-16
+
+The CLI signs in with SSO, aligned with OneKey Server 0.7.23.
+
+### Added
+
+- On a server behind an SSO proxy, `onekey login` opens the console's sign-in page in the browser; after you approve, the browser hands a one-time code back to the CLI on `127.0.0.1`. `--no-browser` (automatic over SSH, or with `ONEKEY_NO_BROWSER`) prints the page address and asks for the code the page shows. Codes work once, within five minutes, and only with this CLI's PKCE verifier.
+- Commands that reveal secret values (`secret get --reveal`, `export`) confirm through the same browser approval instead of a password when the session is signed in with SSO.
+
+### Note
+
+- SSO sign-in requires OneKey Server 0.7.23 or later; older servers keep the email and password prompt. If root turned personal tokens off, `dpa_` tokens get `PERSONAL_TOKENS_DISABLED`; sign in with `onekey login` instead.
+
 ## 0.7.20 - 2026-12-10
 
 Personal tokens can manage project IP allowlists, aligned with OneKey Server 0.7.20.

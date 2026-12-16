@@ -15,7 +15,7 @@ pub(crate) async fn login(
     client::validate_runner_token(&token)?;
     client::save_credential(server, &token, None)?;
   } else {
-    let _ = client::login(server, true).await?;
+    let _ = client::login(server, true, args.no_browser).await?;
   }
   let data = json!({"server_url":server.url,"authentication":"encrypted_session"});
   if json_output {

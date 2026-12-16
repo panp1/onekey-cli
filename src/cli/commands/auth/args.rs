@@ -4,11 +4,11 @@ pub(crate) const LOGIN_HELP: &str = "\
 Examples:
   onekey login
   onekey login --token
+  onekey login --no-browser
   printf '%s' \"$TOKEN\" | onekey login --token
 
-SSO sign-in is not supported yet. On a server that only allows SSO, create a personal or
-runner token in the console and use `onekey login --token`: it covers ls, run, curl and
-mcp; manage projects, groups and secrets in the console.
+On a server behind SSO, `onekey login` opens the browser to approve the sign-in;
+`--no-browser` (automatic over SSH) prints the page and asks for the code it shows.
 ";
 pub(crate) const LOGOUT_HELP: &str = "\
 Examples:
@@ -23,4 +23,8 @@ pub struct LoginArgs {
   /// standard input is piped, OneKey reads the token from standard input.
   #[arg(long)]
   pub token: bool,
+  /// With SSO, print the sign-in page and read the code it shows instead of opening a
+  /// browser. Used automatically over SSH.
+  #[arg(long, conflicts_with = "token")]
+  pub no_browser: bool,
 }
