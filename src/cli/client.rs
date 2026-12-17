@@ -143,6 +143,7 @@ impl ApiClient {
       base_url,
       client: reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(30))
+        .user_agent(concat!("onekey-cli/", env!("CARGO_PKG_VERSION")))
         .redirect(reqwest::redirect::Policy::none())
         .https_only(https_only)
         .build()?,
@@ -516,6 +517,52 @@ pub fn save_credential(
 ) -> Result<()> {
   session::save(server, token, email)
 }
+/// What logging out did to the saved credential on the server.
+pub enum SessionRevocation {
+  /// The server revoked the saved CLI session.
+  Revoked,
+  /// The server no longer accepted the session (expired or revoked already).
+  AlreadyInvalid,
+  /// Nothing to revoke: no saved credential, or a token revoked in the console instead.
+  NotApplicable,
+  /// The server could not be reached or refused; the session may still be valid.
+  Failed(String),
+}
+
+impl SessionRevocation {
+  pub fn as_str(&self) -> &'static str {
+    match self {
+      Self::Revoked => "revoked",
+      Self::AlreadyInvalid => "already_invalid",
+      Self::NotApplicable => "not_applicable",
+      Self::Failed(_) => "not_revoked",
+    }
+  }
+}
+
+/// Revokes the saved CLI session on the server, so a copy of it stops working too.
+pub async fn revoke_saved_session(server: &ResolvedServer) -> SessionRevocation {
+  let token = match session::load(server) {
+    Ok(Some(stored)) => stored.token,
+    _ => return SessionRevocation::NotApplicable,
+  };
+  if !token.starts_with(crate::constants::tokens::ADMIN_SESSION_PREFIX) {
+    return SessionRevocation::NotApplicable;
+  }
+  let client = match ApiClient::new(server, Some(token)) {
+    Ok(client) => client,
+    Err(error) => return SessionRevocation::Failed(error.to_string()),
+  };
+  // Logging out must not hang on a dead network; the local copy is removed either way.
+  let request = client.request(Method::POST, api::auth::LOGOUT, None);
+  match tokio::time::timeout(Duration::from_secs(5), request).await {
+    Ok(Ok(_)) => SessionRevocation::Revoked,
+    Ok(Err(error)) if is_authentication_error(&error) => SessionRevocation::AlreadyInvalid,
+    Ok(Err(error)) => SessionRevocation::Failed(error.to_string()),
+    Err(_) => SessionRevocation::Failed("timed out".into()),
+  }
+}
+
 pub fn remove_credential(server: &ResolvedServer) -> Result<bool> {
   session::remove(server)
 }

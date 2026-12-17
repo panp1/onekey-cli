@@ -40,13 +40,16 @@ onekey status                                  # connection and identity
 
 Wrap `-c` scripts in single quotes so `$NAME` expands in the child, not in your shell: `onekey run -c 'psql "$DATABASE_URL" -c "select 1"'`. To check a secret exists, print its length, never its value: `onekey run -c 'echo ${#NAME}'`.
 
-| Variable          | Purpose                                                      |
-| ----------------- | ------------------------------------------------------------ |
-| `ONEKEY_TOKEN`    | Personal or runner token for this run; overrides the profile |
-| `ONEKEY_URL`      | Server URL when `--server` is not given                      |
-| `ONEKEY_PROFILE`  | Profile for this run (`onekey profile list`)                 |
-| `ONEKEY_ENV`      | Project for `run` and `curl` when the argument is omitted    |
-| `ONEKEY_DATA_DIR` | State directory (default `~/.onekey`)                        |
+| Variable          | Purpose                                                       |
+| ----------------- | ------------------------------------------------------------- |
+| `ONEKEY_TOKEN`    | Personal or runner token for this run; overrides the profile  |
+| `ONEKEY_URL`      | Server URL when `--server` is not given                       |
+| `ONEKEY_PROFILE`  | Profile for this run (`onekey profile list`)                  |
+| `ONEKEY_ENV`      | Project for `run` and `curl` when the argument is omitted     |
+| `ONEKEY_DATA_DIR` | State directory (default `~/.onekey`)                         |
+| `ONEKEY_KEYCHAIN` | `off` keeps local keys in files instead of the macOS keychain |
+
+On macOS the keys that encrypt the saved session and offline cache live in the login keychain (item **OneKey CLI**), so a copy of `~/.onekey` cannot decrypt them; elsewhere they stay in files beside the data. `onekey logout` also ends the session on the server (OneKey Server 0.7.24+).
 
 Offline secret caches used by `run` and `curl` have a server-issued lifetime.
 Administrators configure three independent policies in **Settings → Security**:

@@ -201,6 +201,7 @@ pub(crate) async fn show_status(
       ("Server status:", server_status.into()),
       ("Server source:", server.source.as_str().into()),
       ("Authentication:", credential.source.as_str().into()),
+      ("Session key:", session_key_location(&server).into()),
       ("Identity:", human_identity(identity).into()),
       ("Email:", email.into()),
       ("Project:", project),
@@ -293,4 +294,9 @@ fn human_identity(identity: &str) -> &str {
   } else {
     identity
   }
+}
+
+/// Where the saved session's encryption key is kept, for `onekey client status`.
+fn session_key_location(server: &local_config::ResolvedServer) -> &'static str {
+  crate::cli::session::key_location(server).map_or("unknown", |location| location.as_str())
 }

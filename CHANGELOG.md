@@ -2,6 +2,19 @@
 
 All notable changes to the OneKey CLI are documented in this file.
 
+## 0.7.24 - 2026-12-17
+
+Logout ends the session on the server, and macOS keeps local keys in the keychain, aligned with OneKey Server 0.7.24.
+
+### Security
+
+- `onekey logout` ends the saved sign-in session on the server before removing it locally, so a copy of the token stops working too. If the server cannot be reached within five seconds, the local copy is still removed and the CLI warns that the session stays valid until it expires or is revoked on the Account page. `--json` reports `server_session`. Saved runner and personal tokens are still revoked in the console.
+- On macOS the session and offline cache keys live in the login keychain (item **OneKey CLI**) instead of `session-key` and `run-cache-key` beside the data, so a backup, sync folder or archive of `~/.onekey` cannot decrypt the saved session or cache. Existing key files move into the keychain the next time they are read. Keys stay in files on Linux and Windows, when the keychain cannot be written (a locked keychain over SSH), or with `ONEKEY_KEYCHAIN=off`. `onekey client status` shows where the session key is.
+
+### Improvement
+
+- The CLI identifies itself to the server as `onekey-cli/<version>`, so the Account page's **Sign-in sessions** can tell machines apart.
+
 ## 0.7.23 - 2026-12-16
 
 The CLI signs in with SSO, aligned with OneKey Server 0.7.23.

@@ -1,0 +1,4 @@
+# Tests must never write to the developer's macOS keychain (see app/src/cli/key_store.rs).
+# Applies to processes Cargo runs (tests and the binaries they spawn), not to built binaries.
+[env]
+ONEKEY_KEYCHAIN = "off"

@@ -63,7 +63,7 @@ pub async fn execute(cli: Cli) -> Result<i32> {
     }
     Command::Logout => {
       let server = local_config::resolve(server_argument.as_deref(), data_dir.as_deref())?;
-      auth::logout(&server, json_output)
+      auth::logout(&server, json_output).await
     }
     Command::Update => update::run(json_output).await,
     Command::Config(args) => {

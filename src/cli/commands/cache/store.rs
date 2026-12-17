@@ -1,3 +1,4 @@
+use crate::cli::key_store;
 use crate::{
   cli::local_config::ResolvedServer, config::ensure_data_dir, models::SecretInput,
   utils::private_file,
@@ -510,34 +511,35 @@ fn open_lock(path: &Path) -> Result<fs::File> {
   Ok(file)
 }
 
+/// Called with the run cache lock held, so only one process creates the key.
 fn load_or_create_key(path: &Path) -> Result<Zeroizing<Vec<u8>>> {
-  if path.exists() {
+  if path.exists() || key_store::location(path) == key_store::Location::Keychain {
     return read_key(path);
   }
   let mut generated = Zeroizing::new(vec![0_u8; KEY_LENGTH]);
   getrandom::fill(&mut generated)?;
-  if let Err(error) = private_file::write(path, &generated, false) {
-    if path.exists() {
-      return read_key(path);
-    }
-    return Err(error);
+  if !key_store::store_new(path, &generated)? {
+    return read_key(path);
   }
   Ok(generated)
 }
 
 fn read_key(path: &Path) -> Result<Zeroizing<Vec<u8>>> {
-  secure_file(path, "run cache key")?;
-  read_validated_key(path)
+  if path.exists() {
+    secure_file(path, "run cache key")?;
+  }
+  validated_key(key_store::read(path)?)
 }
 
 fn read_key_read_only(path: &Path) -> Result<Zeroizing<Vec<u8>>> {
-  validate_regular_file(path, "run cache key")?;
-  read_validated_key(path)
+  if path.exists() {
+    validate_regular_file(path, "run cache key")?;
+  }
+  validated_key(key_store::read_only(path)?)
 }
 
-fn read_validated_key(path: &Path) -> Result<Zeroizing<Vec<u8>>> {
-  let key =
-    Zeroizing::new(fs::read(path).with_context(|| format!("failed to read {}", path.display()))?);
+fn validated_key(key: Option<Zeroizing<Vec<u8>>>) -> Result<Zeroizing<Vec<u8>>> {
+  let key = key.context("run cache key is missing")?;
   if key.len() != KEY_LENGTH {
     bail!("run cache key must contain exactly {KEY_LENGTH} bytes");
   }

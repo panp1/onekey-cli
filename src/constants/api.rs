@@ -232,6 +232,8 @@ pub mod account {
   pub const AGENT_TOKENS: &str = api_path!("/account/agent-tokens");
   pub const AGENT_TOKEN: &str = api_path!("/account/agent-tokens/{token_id}");
   pub const REVOKE_AGENT_TOKEN: &str = api_path!("/account/agent-tokens/{token_id}/revoke");
+  pub const SESSIONS: &str = api_path!("/account/sessions");
+  pub const REVOKE_SESSION: &str = api_path!("/account/sessions/{id}/revoke");
   pub const AUDIT_EVENTS: &str = api_path!("/account/audit-events");
 }
 

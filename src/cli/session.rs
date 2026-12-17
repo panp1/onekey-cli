@@ -1,4 +1,4 @@
-use super::local_config::ResolvedServer;
+use super::{key_store, local_config::ResolvedServer};
 use crate::{config::ensure_data_dir, utils::private_file};
 use anyhow::{Context, Result, bail};
 use chacha20poly1305::{
@@ -124,7 +124,7 @@ pub fn save(
 pub fn remove(server: &ResolvedServer) -> Result<bool> {
   let (session_path, key_path) = paths(server)?;
   let session_removed = remove_if_present(&session_path)?;
-  let key_removed = remove_if_present(&key_path)?;
+  let key_removed = key_store::remove(&key_path)?;
   Ok(session_removed || key_removed)
 }
 
@@ -154,25 +154,27 @@ fn load_or_create_key(
   path: &Path,
   session_exists: bool,
 ) -> Result<Zeroizing<Vec<u8>>> {
-  if path.exists() {
-    return read_key(path);
+  if let Some(key) = key_store::read(path)? {
+    return validated_key(key);
   }
   if session_exists {
     bail!("saved OneKey session key is missing. Run onekey logout and onekey login");
   }
   let mut generated = Zeroizing::new(vec![0_u8; KEY_LENGTH]);
   getrandom::fill(&mut generated)?;
-  if let Err(error) = private_file::write(path, &generated, false) {
-    if path.exists() {
-      return read_key(path);
-    }
-    return Err(error);
+  if !key_store::store_new(path, &generated)? {
+    return read_key(path);
   }
   Ok(generated)
 }
 
 fn read_key(path: &Path) -> Result<Zeroizing<Vec<u8>>> {
-  let key = Zeroizing::new(fs::read(path)?);
+  validated_key(
+    key_store::read(path)?.context("the key is neither in the keychain nor in that file")?,
+  )
+}
+
+fn validated_key(key: Zeroizing<Vec<u8>>) -> Result<Zeroizing<Vec<u8>>> {
   if key.len() != KEY_LENGTH {
     bail!("session key must contain exactly {KEY_LENGTH} bytes");
   }
@@ -186,4 +188,9 @@ fn remove_if_present(path: &Path) -> Result<bool> {
     Err(error) => Err(error)
       .with_context(|| format!("failed to remove saved session file at {}", path.display())),
   }
+}
+
+/// Where the saved session's key is kept: keychain, file, or none.
+pub fn key_location(server: &ResolvedServer) -> Result<key_store::Location> {
+  Ok(key_store::location(&paths(server)?.1))
 }

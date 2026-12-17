@@ -45,17 +45,28 @@ fn read_runner_token() -> Result<String> {
   Ok(token)
 }
 
-pub(crate) fn logout(
+pub(crate) async fn logout(
   server: &ResolvedServer,
   json_output: bool,
 ) -> Result<i32> {
+  let revocation = client::revoke_saved_session(server).await;
   client::remove_credential(server)?;
   let credential = client::credential(server)?;
-  let data = json!({"server_url":server.url,"authentication":credential.source.as_str()});
+  let data = json!({
+    "server_url": server.url,
+    "authentication": credential.source.as_str(),
+    "server_session": revocation.as_str(),
+  });
   if json_output {
     output::print_json(&data)?;
   } else {
     output::print_success(&format!("Logged out from {}.", server.url));
+    if let client::SessionRevocation::Failed(reason) = &revocation {
+      eprintln!(
+        "Warning: the server could not revoke the session ({reason}). It stays valid until it \
+         expires; revoke it on the Account page if it may have leaked."
+      );
+    }
   }
   Ok(0)
 }
